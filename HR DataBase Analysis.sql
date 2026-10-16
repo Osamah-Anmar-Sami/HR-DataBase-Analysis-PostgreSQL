@@ -379,3 +379,36 @@ ORDER BY average_of_salary DESC;
 /* 30.CONCAT*/
 /* Merge First Name And Last Into One Column*/
 SELECT CONCAT (first_name, ' ', last_name) AS employe_full_name FROM employees;
+
+/* 31.RANK*/
+SELECT jobs.job_title, employee_id, salary,
+RANK() OVER (ORDER BY salary) As Rank
+FROM
+employees
+INNER JOIN jobs
+ON jobs.job_id = employees.job_id;
+
+/* 32.DENSE RANK*/
+SELECT jobs.job_title, employee_id, salary,
+DENSE_RANK() OVER (ORDER BY salary) As Rank
+FROM
+employees
+INNER JOIN jobs
+ON jobs.job_id = employees.job_id;
+
+/* 33.NTILE*/
+WITH salary_quartile_cte AS (
+    SELECT 
+        employee_id, 
+        salary,
+        NTILE(4) OVER (ORDER BY salary) AS salary_quartile
+    FROM employees
+)
+
+SELECT 
+    employee_id,
+    salary_quartile,
+    AVG(salary) OVER(PARTITION BY salary_quartile) As avg_salary
+FROM 
+    salary_quartile_cte;
+
